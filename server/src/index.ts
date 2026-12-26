@@ -4,7 +4,7 @@ import helmet from 'helmet';
 import path from 'path';
 import fs from 'fs';
 import { env, validateProductionEnv } from './config/env';
-import { prisma } from './config/prisma';
+import { prisma, resolvePrismaConnection } from './config/prisma';
 import { generalLimiter } from './middleware/rateLimiter';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 
@@ -99,15 +99,19 @@ app.use('/api', miscRoutes);
 app.use('/api/*', notFoundHandler);
 app.use(errorHandler);
 
-const server = app.listen(env.port, () => {
-  console.log(`\n  Dharohar API running on http://localhost:${env.port}`);
-  console.log(`  Environment : ${env.nodeEnv}`);
-  console.log(`  DB Provider : ${env.dbProvider}`);
-  console.log(`  AI Mode     : ${env.groqApiKey ? `Groq (${env.groqModel})` : env.geminiApiKey ? 'Gemini API' : 'Archive Fallback'}`);
-  console.log(`  Storage     : ${env.storageProvider}\n`);
+let server: ReturnType<typeof app.listen>;
+
+resolvePrismaConnection().finally(() => {
+  server = app.listen(env.port, () => {
+    console.log(`\n  Dharohar API running on http://localhost:${env.port}`);
+    console.log(`  Environment : ${env.nodeEnv}`);
+    console.log(`  DB Provider : ${env.dbProvider}`);
+    console.log(`  AI Mode     : ${env.groqApiKey ? `Groq (${env.groqModel})` : env.geminiApiKey ? 'Gemini API' : 'Archive Fallback'}`);
+    console.log(`  Storage     : ${env.storageProvider}\n`);
+  });
 });
 
 process.on('SIGTERM', async () => {
   await prisma.$disconnect();
-  server.close(() => process.exit(0));
+  server?.close(() => process.exit(0));
 });

@@ -97,9 +97,22 @@ export function errorHandler(
     return;
   }
 
+  if (err instanceof Prisma.PrismaClientInitializationError) {
+    console.error('[DB Init Error]', err.message);
+    res.status(503).json({
+      success: false,
+      message: 'Database is temporarily unavailable. Please try again in a moment.',
+    });
+    return;
+  }
+
   console.error('[API Error]', err);
+  const rawMsg = (err as Error)?.message || '';
+  const safeMsg = rawMsg.includes('prisma') || rawMsg.includes("Can't reach database")
+    ? 'Unable to reach the database right now. Please try again shortly.'
+    : rawMsg || 'An unexpected server error occurred.';
   res.status(500).json({
     success: false,
-    message: env.isProd ? 'An unexpected server error occurred.' : (err as Error)?.message || 'Server error',
+    message: env.isProd ? 'An unexpected server error occurred.' : safeMsg,
   });
 }
