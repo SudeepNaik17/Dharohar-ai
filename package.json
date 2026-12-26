@@ -8,7 +8,7 @@
     "dev": "concurrently -n \"API,WEB\" -c \"yellow,cyan\" \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
     "dev:server": "npm run dev --prefix server",
     "dev:client": "npm run dev --prefix client",
-    "build": "cd server && npm install --include=dev && npx prisma generate --schema=../prisma/schema.prisma && npm run build && cd ../client && npm install --include=dev && npm run build",
+    "build": "cd server && npm install --include=dev && ./node_modules/.bin/prisma generate --schema=../prisma/schema.prisma && npm run build && cd ../client && npm install --include=dev && npm run build",
     "build:server": "npm run build --prefix server",
     "build:client": "npm run build --prefix client",
     "start": "cd server && node dist/index.js",
