@@ -8,12 +8,13 @@ dist/
 client/dist/
 server/dist/
 
-# Environment files
+# Environment files & local Neon state
 .env
 .env.local
 .env.*.local
 server/.env
 client/.env
+.neon/
 
 # Local databases, archives & uploads
 *.zip
@@ -35,3 +36,4 @@ pnpm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+.neon

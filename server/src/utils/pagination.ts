@@ -46,3 +46,9 @@ export function safeJsonParse<T>(value: string | null | undefined, fallback: T):
     return fallback;
   }
 }
+
+export function ciContains(term: string) {
+  const isPg = (process.env.DB_PROVIDER || '').toLowerCase() === 'postgresql' ||
+    (process.env.DATABASE_URL || '').startsWith('postgres');
+  return isPg ? { contains: term, mode: 'insensitive' as const } : { contains: term };
+}

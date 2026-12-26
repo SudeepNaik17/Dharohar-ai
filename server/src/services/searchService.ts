@@ -1,5 +1,6 @@
 import { prisma } from '../config/prisma';
 import { env } from '../config/env';
+import { ciContains } from '../utils/pagination';
 
 export interface SearchFilters {
   query: string;
@@ -56,15 +57,15 @@ export async function performGlobalSearch(filters: SearchFilters, userId?: strin
                 ? { id: { in: pgMatchedHeritageIds } }
                 : {
                     OR: [
-                      { title: { contains: q } },
-                      { subtitle: { contains: q } },
-                      { shortDescription: { contains: q } },
-                      { detailedDescription: { contains: q } },
-                      { historicalPeriod: { contains: q } },
-                      { location: { city: { contains: q } } },
-                      { location: { state: { contains: q } } },
-                      { category: { name: { contains: q } } },
-                      { tags: { some: { tag: { name: { contains: q } } } } },
+                      { title: ciContains(q) },
+                      { subtitle: ciContains(q) },
+                      { shortDescription: ciContains(q) },
+                      { detailedDescription: ciContains(q) },
+                      { historicalPeriod: ciContains(q) },
+                      { location: { city: ciContains(q) } },
+                      { location: { state: ciContains(q) } },
+                      { category: { name: ciContains(q) } },
+                      { tags: { some: { tag: { name: ciContains(q) } } } },
                     ],
                   }
               : {}),
@@ -88,12 +89,12 @@ export async function performGlobalSearch(filters: SearchFilters, userId?: strin
             ...(q
               ? {
                   OR: [
-                    { title: { contains: q } },
-                    { summary: { contains: q } },
-                    { content: { contains: q } },
-                    { region: { contains: q } },
-                    { state: { contains: q } },
-                    { storyType: { contains: q } },
+                    { title: ciContains(q) },
+                    { summary: ciContains(q) },
+                    { content: ciContains(q) },
+                    { region: ciContains(q) },
+                    { state: ciContains(q) },
+                    { storyType: ciContains(q) },
                   ],
                 }
               : {}),
@@ -111,12 +112,12 @@ export async function performGlobalSearch(filters: SearchFilters, userId?: strin
             ...(q
               ? {
                   OR: [
-                    { title: { contains: q } },
-                    { description: { contains: q } },
-                    { resourceType: { contains: q } },
-                    { state: { contains: q } },
-                    { tagsCsv: { contains: q } },
-                    { contributorName: { contains: q } },
+                    { title: ciContains(q) },
+                    { description: ciContains(q) },
+                    { resourceType: ciContains(q) },
+                    { state: ciContains(q) },
+                    { tagsCsv: ciContains(q) },
+                    { contributorName: ciContains(q) },
                   ],
                 }
               : {}),

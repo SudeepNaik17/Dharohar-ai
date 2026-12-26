@@ -1,5 +1,6 @@
 import { env } from '../config/env';
 import { prisma } from '../config/prisma';
+import { ciContains } from '../utils/pagination';
 
 export interface VerifiedSource {
   id: string;
@@ -34,14 +35,14 @@ async function gatherVerifiedContext(query: string) {
       ...(searchTerms.length > 0
         ? {
             OR: searchTerms.flatMap((term) => [
-              { title: { contains: term } },
-              { shortDescription: { contains: term } },
-              { historicalBackground: { contains: term } },
-              { architecturalInfo: { contains: term } },
-              { culturalSignificance: { contains: term } },
-              { location: { state: { contains: term } } },
-              { location: { city: { contains: term } } },
-              { category: { name: { contains: term } } },
+              { title: ciContains(term) },
+              { shortDescription: ciContains(term) },
+              { historicalBackground: ciContains(term) },
+              { architecturalInfo: ciContains(term) },
+              { culturalSignificance: ciContains(term) },
+              { location: { state: ciContains(term) } },
+              { location: { city: ciContains(term) } },
+              { category: { name: ciContains(term) } },
             ]),
           }
         : {}),
@@ -57,12 +58,12 @@ async function gatherVerifiedContext(query: string) {
       ...(searchTerms.length > 0
         ? {
             OR: searchTerms.flatMap((term) => [
-              { title: { contains: term } },
-              { summary: { contains: term } },
-              { content: { contains: term } },
-              { state: { contains: term } },
-              { region: { contains: term } },
-              { storyType: { contains: term } },
+              { title: ciContains(term) },
+              { summary: ciContains(term) },
+              { content: ciContains(term) },
+              { state: ciContains(term) },
+              { region: ciContains(term) },
+              { storyType: ciContains(term) },
             ]),
           }
         : {}),
@@ -77,10 +78,10 @@ async function gatherVerifiedContext(query: string) {
       ...(searchTerms.length > 0
         ? {
             OR: searchTerms.flatMap((term) => [
-              { title: { contains: term } },
-              { description: { contains: term } },
-              { state: { contains: term } },
-              { tagsCsv: { contains: term } },
+              { title: ciContains(term) },
+              { description: ciContains(term) },
+              { state: ciContains(term) },
+              { tagsCsv: ciContains(term) },
             ]),
           }
         : {}),
