@@ -1,0 +1,519 @@
+// ==============================================================================
+// Prisma Schema — PostgreSQL (Production)
+// Digital Heritage Preservation and Cultural Information Portal (Dharohar)
+// ==============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------------------------------
+// 1. User & 2. UserProfile
+// ------------------------------------------------------------------------------
+
+model User {
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  passwordHash        String?
+  role                String    @default("USER") // VISITOR | USER | CONTRIBUTOR | ADMIN
+  status              String    @default("ACTIVE") // ACTIVE | SUSPENDED
+  authProvider        String    @default("LOCAL") // LOCAL | GOOGLE | SUPABASE
+  externalAuthId      String?   @unique
+  emailVerified       Boolean   @default(false)
+  lastLoginAt         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  profile             UserProfile?
+  heritageItems       HeritageItem[]       @relation("HeritageAuthor")
+  archiveResources    ArchiveResource[]    @relation("ArchiveUploader")
+  culturalStories     CulturalStory[]      @relation("StoryAuthor")
+  contributions       Contribution[]       @relation("ContributionSubmitter")
+  reviewedContribs    Contribution[]       @relation("ContributionReviewer")
+  bookmarks           Bookmark[]
+  searchHistory       SearchHistory[]
+  notifications       Notification[]
+  reviews             Review[]
+  aiConversations     AIConversation[]
+  passwordResetTokens PasswordResetToken[]
+  viewLogs            HeritageViewLog[]
+
+  @@index([role])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model UserProfile {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  fullName          String
+  displayName       String?
+  avatarUrl         String?
+  bio               String?
+  location          String?
+  state             String?
+  country           String   @default("India")
+  preferredLanguage String   @default("en")
+  expertise         String?
+  websiteUrl        String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ------------------------------------------------------------------------------
+// 3. HeritageItem, 4. HeritageCategory, 5. HeritageImage,
+// 6. HeritageLocation, 7. HeritageTimeline
+// ------------------------------------------------------------------------------
+
+model HeritageCategory {
+  id          String         @id @default(cuid())
+  name        String         @unique
+  slug        String         @unique
+  description String
+  icon        String         @default("landmark")
+  colorHex    String         @default("#B8860B")
+  sortOrder   Int            @default(0)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  items       HeritageItem[]
+}
+
+model HeritageItem {
+  id                   String             @id @default(cuid())
+  title                String
+  slug                 String             @unique
+  subtitle             String?
+  shortDescription     String
+  detailedDescription  String
+  historicalBackground String
+  culturalSignificance String
+  architecturalInfo    String?
+  heritageType         String             @default("TANGIBLE") // TANGIBLE | INTANGIBLE | DOCUMENTARY | NATURAL
+  historicalPeriod     String
+  eraYearStart         Int?
+  eraYearEnd           Int?
+  unescoStatus         Boolean            @default(false)
+  coverImageUrl        String
+  audioUrl             String?
+  videoUrl             String?
+  referencesText       String?
+  contributorName      String?
+  status               String             @default("PUBLISHED") // DRAFT | PUBLISHED | ARCHIVED
+  isFeatured           Boolean            @default(false)
+  isDemoData           Boolean            @default(false)
+  viewCount            Int                @default(0)
+  popularityScore      Int                @default(0)
+  categoryId           String
+  authorId             String?
+  publishedAt          DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  category             HeritageCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  author               User?              @relation("HeritageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  images               HeritageImage[]
+  location             HeritageLocation?
+  timelines            HeritageTimeline[]
+  tags                 HeritageTag[]
+  bookmarks            Bookmark[]
+  reviews              Review[]
+  archiveResources     ArchiveResource[]
+  viewLogs             HeritageViewLog[]
+
+  @@index([categoryId])
+  @@index([status])
+  @@index([isFeatured])
+  @@index([heritageType])
+  @@index([historicalPeriod])
+  @@index([popularityScore])
+  @@index([createdAt])
+}
+
+model HeritageImage {
+  id             String       @id @default(cuid())
+  heritageItemId String
+  imageUrl       String
+  caption        String?
+  altText        String
+  attribution    String?
+  sortOrder      Int          @default(0)
+  createdAt      DateTime     @default(now())
+
+  heritageItem   HeritageItem @relation(fields: [heritageItemId], references: [id], onDelete: Cascade)
+
+  @@index([heritageItemId])
+}
+
+model HeritageLocation {
+  id             String       @id @default(cuid())
+  heritageItemId String       @unique
+  address        String?
+  city           String
+  district       String?
+  state          String
+  country        String       @default("India")
+  region         String?
+  latitude       Float
+  longitude      Float
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  heritageItem   HeritageItem @relation(fields: [heritageItemId], references: [id], onDelete: Cascade)
+
+  @@index([state])
+  @@index([country])
+  @@index([city])
+  @@index([latitude, longitude])
+}
+
+model HeritageTimeline {
+  id             String       @id @default(cuid())
+  heritageItemId String
+  yearLabel      String
+  yearNumeric    Int?
+  title          String
+  description    String
+  era            String?
+  sortOrder      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  heritageItem   HeritageItem @relation(fields: [heritageItemId], references: [id], onDelete: Cascade)
+
+  @@index([heritageItemId])
+  @@index([yearNumeric])
+}
+
+model HeritageViewLog {
+  id             String       @id @default(cuid())
+  heritageItemId String
+  userId         String?
+  viewedAt       DateTime     @default(now())
+
+  heritageItem   HeritageItem @relation(fields: [heritageItemId], references: [id], onDelete: Cascade)
+  user           User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([heritageItemId])
+  @@index([userId])
+  @@index([viewedAt])
+}
+
+// ------------------------------------------------------------------------------
+// 8. ArchiveResource
+// ------------------------------------------------------------------------------
+
+model ArchiveResource {
+  id              String        @id @default(cuid())
+  title           String
+  slug            String        @unique
+  description     String
+  resourceType    String        // PHOTOGRAPH | DOCUMENT | MANUSCRIPT | AUDIO | FOLK_SONG | ORAL_HISTORY | VIDEO | ARTWORK | MAP | RESEARCH_PAPER
+  fileUrl         String
+  thumbnailUrl    String?
+  mimeType        String?
+  fileSizeBytes   Int?
+  historicalDate  String?
+  state           String?
+  location        String?
+  country         String        @default("India")
+  contributorName String
+  license         String        @default("CC BY-NC-SA 4.0")
+  copyrightInfo   String?
+  languageCode    String        @default("en")
+  tagsCsv         String?
+  status          String        @default("PUBLISHED") // PENDING | PUBLISHED | REJECTED
+  isDemoData      Boolean       @default(false)
+  downloadAllowed Boolean       @default(true)
+  downloadCount   Int           @default(0)
+  heritageItemId  String?
+  uploadedById    String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  heritageItem    HeritageItem? @relation(fields: [heritageItemId], references: [id], onDelete: SetNull)
+  uploadedBy      User?         @relation("ArchiveUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([resourceType])
+  @@index([status])
+  @@index([state])
+  @@index([createdAt])
+}
+
+// ------------------------------------------------------------------------------
+// 9. CulturalStory (includes traditions, festivals, dances, music, recipes, etc.)
+// ------------------------------------------------------------------------------
+
+model CulturalStory {
+  id                   String   @id @default(cuid())
+  title                String
+  slug                 String   @unique
+  storyType            String   // FESTIVAL | CUSTOM | FOLK_DANCE | MUSIC | LANGUAGE | RECIPE | HANDICRAFT | INDIGENOUS_KNOWLEDGE | ORAL_TRADITION
+  summary              String
+  content              String
+  culturalBackground   String
+  historicalImportance String
+  region               String
+  state                String
+  country              String   @default("India")
+  seasonOrMonth        String?
+  coverImageUrl        String
+  audioUrl             String?
+  videoUrl             String?
+  contributorName      String
+  referencesText       String?
+  isFeatured           Boolean  @default(false)
+  isDemoData           Boolean  @default(false)
+  status               String   @default("PUBLISHED") // DRAFT | PUBLISHED | ARCHIVED
+  viewCount            Int      @default(0)
+  authorId             String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  author               User?    @relation("StoryAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([storyType])
+  @@index([state])
+  @@index([status])
+  @@index([isFeatured])
+}
+
+// ------------------------------------------------------------------------------
+// 10. Contribution
+// ------------------------------------------------------------------------------
+
+model Contribution {
+  id                   String    @id @default(cuid())
+  heritageName         String
+  categorySlug         String
+  location             String
+  state                String
+  country              String    @default("India")
+  latitude             Float?
+  longitude            Float?
+  historicalPeriod     String?
+  description          String
+  historicalBackground String
+  culturalSignificance String
+  referencesText       String?
+  contributorName      String
+  mediaUrlsJson        String?   // JSON array of uploaded/linked media objects
+  audioUrl             String?
+  videoUrl             String?
+  status               String    @default("PENDING") // PENDING | CHANGES_REQUESTED | APPROVED | REJECTED
+  reviewNotes          String?
+  publishedHeritageId  String?
+  submitterId          String
+  reviewedById         String?
+  reviewedAt           DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  submitter            User      @relation("ContributionSubmitter", fields: [submitterId], references: [id], onDelete: Cascade)
+  reviewedBy           User?     @relation("ContributionReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([submitterId])
+  @@index([createdAt])
+}
+
+// ------------------------------------------------------------------------------
+// 11. Bookmark, 12. SearchHistory, 13. Notification, 14. Review
+// ------------------------------------------------------------------------------
+
+model Bookmark {
+  id             String       @id @default(cuid())
+  userId         String
+  heritageItemId String
+  note           String?
+  createdAt      DateTime     @default(now())
+
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  heritageItem   HeritageItem @relation(fields: [heritageItemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, heritageItemId])
+  @@index([userId])
+}
+
+model SearchHistory {
+  id          String   @id @default(cuid())
+  userId      String?
+  query       String
+  filtersJson String?
+  resultCount Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("INFO") // INFO | SUCCESS | WARNING | CONTRIBUTION | SYSTEM
+  linkUrl   String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+}
+
+model Review {
+  id             String       @id @default(cuid())
+  userId         String
+  heritageItemId String
+  reviewType     String       @default("FEEDBACK") // FEEDBACK | CORRECTION | ADDITIONAL_INFO
+  rating         Int?
+  comment        String
+  status         String       @default("PENDING") // PENDING | REVIEWED | ACCEPTED | DISMISSED
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  heritageItem   HeritageItem @relation(fields: [heritageItemId], references: [id], onDelete: Cascade)
+
+  @@index([heritageItemId])
+  @@index([status])
+}
+
+// ------------------------------------------------------------------------------
+// 15. Tag & 16. HeritageTag
+// ------------------------------------------------------------------------------
+
+model Tag {
+  id        String        @id @default(cuid())
+  name      String        @unique
+  slug      String        @unique
+  createdAt DateTime      @default(now())
+
+  items     HeritageTag[]
+}
+
+model HeritageTag {
+  id             String       @id @default(cuid())
+  heritageItemId String
+  tagId          String
+
+  heritageItem   HeritageItem @relation(fields: [heritageItemId], references: [id], onDelete: Cascade)
+  tag            Tag          @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([heritageItemId, tagId])
+  @@index([tagId])
+}
+
+// ------------------------------------------------------------------------------
+// 17. Language & 18. Translation
+// ------------------------------------------------------------------------------
+
+model Language {
+  id           String        @id @default(cuid())
+  code         String        @unique // en | kn | hi | ta | ml ...
+  name         String
+  nativeName   String
+  direction    String        @default("ltr")
+  isActive     Boolean       @default(true)
+  isDefault    Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+
+  translations Translation[]
+}
+
+model Translation {
+  id           String   @id @default(cuid())
+  languageCode String
+  entityType   String   // HERITAGE_ITEM | CULTURAL_STORY | CATEGORY | ARCHIVE_RESOURCE
+  entityId     String
+  fieldName    String   // title | shortDescription | detailedDescription | etc.
+  value        String
+  isReviewed   Boolean  @default(false)
+  reviewedNote String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  language     Language @relation(fields: [languageCode], references: [code], onDelete: Cascade)
+
+  @@unique([languageCode, entityType, entityId, fieldName])
+  @@index([entityType, entityId])
+}
+
+// ------------------------------------------------------------------------------
+// 19. AIConversation & 20. AIMessage
+// ------------------------------------------------------------------------------
+
+model AIConversation {
+  id        String      @id @default(cuid())
+  userId    String?
+  sessionId String?
+  title     String      @default("Heritage Exploration")
+  language  String      @default("en")
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  messages  AIMessage[]
+
+  @@index([userId])
+  @@index([sessionId])
+}
+
+model AIMessage {
+  id             String         @id @default(cuid())
+  conversationId String
+  role           String         // USER | ASSISTANT
+  content        String
+  sourcesJson    String?        // JSON array of verified internal references
+  isVerified     Boolean        @default(false)
+  provider       String?        // gemini | archive-fallback
+  createdAt      DateTime       @default(now())
+
+  conversation   AIConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+}
+
+// ------------------------------------------------------------------------------
+// Supporting models: Newsletter & PlatformSetting
+// ------------------------------------------------------------------------------
+
+model NewsletterSubscriber {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  isActive     Boolean  @default(true)
+  subscribedAt DateTime @default(now())
+}
+
+model PlatformSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+}

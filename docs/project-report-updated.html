@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Digital Heritage Preservation and Cultural Information Portal — VTU Project Report</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 22mm 20mm 22mm 20mm;
+      @top-left {
+        content: "Digital Heritage Preservation and Cultural Information Portal";
+        font-family: "Times New Roman", serif;
+        font-size: 9pt;
+        font-style: italic;
+        color: #222;
+      }
+      @bottom-left {
+        content: "Dept. of Artificial Intelligence and Machine Learning, CEC, Benjanapadavu, Mangaluru";
+        font-family: "Times New Roman", serif;
+        font-size: 8.5pt;
+        color: #333;
+      }
+      @bottom-right {
+        content: "Page " counter(page);
+        font-family: "Times New Roman", serif;
+        font-size: 8.5pt;
+        color: #333;
+      }
+    }
+    @page :first {
+      @top-left { content: none; }
+      @bottom-left { content: none; }
+      @bottom-right { content: none; }
+    }
+    body {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 11.5pt;
+      line-height: 1.5;
+      color: #111;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #fff;
+    }
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+    .cover {
+      text-align: center;
+      padding: 20px 10px;
+    }
+    .cover h1 {
+      font-size: 18pt;
+      margin: 12px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .cover h2 {
+      font-size: 14pt;
+      margin: 8px 0;
+    }
+    .running-header {
+      border-bottom: 1.2px solid #222;
+      padding-bottom: 4px;
+      margin-bottom: 18px;
+      font-style: italic;
+      font-size: 9.5pt;
+      display: none;
+    }
+    @media screen {
+      .running-header { display: block; }
+      body { background: #f3f4f6; }
+      .sheet {
+        background: #fff;
+        padding: 36px 46px;
+        margin: 20px auto;
+        box-shadow: 0 2px 14px rgba(0,0,0,0.08);
+        border-radius: 4px;
+      }
+    }
+    h1.chapter {
+      text-align: center;
+      font-size: 17pt;
+      margin-top: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1.5px solid #1f3657;
+      padding-bottom: 6px;
+      color: #0f1c2e;
+    }
+    h2 {
+      font-size: 13pt;
+      margin-top: 18px;
+      margin-bottom: 6px;
+      color: #0f1c2e;
+    }
+    h3 {
+      font-size: 11.5pt;
+      margin-top: 12px;
+      margin-bottom: 4px;
+    }
+    p {
+      text-align: justify;
+      margin: 6px 0 10px;
+    }
+    ul, ol {
+      margin: 6px 0 12px 22px;
+    }
+    li { margin-bottom: 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px;
+      font-size: 9.8pt;
+      line-height: 1.35;
+    }
+    th, td {
+      border: 1px solid #333;
+      padding: 6px 8px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      background: #eef2f7;
+      font-weight: bold;
+      color: #0f1c2e;
+    }
+    .caption {
+      text-align: center;
+      font-weight: bold;
+      font-size: 10pt;
+      margin: 6px 0 14px;
+    }
+    .diagram-box {
+      border: 1.2px solid #cbd5e1;
+      background: #faf9f5;
+      border-radius: 6px;
+      padding: 14px;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .flow-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+    }
+    .flow-node {
+      border: 1.5px solid #0f1c2e;
+      background: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 9pt;
+      min-width: 140px;
+      font-weight: bold;
+    }
+    .flow-node.gold {
+      background: #fbf3dc;
+      border-color: #b88224;
+    }
+    .flow-node.navy {
+      background: #0f1c2e;
+      color: #fff;
+    }
+    .arrow { font-weight: bold; font-size: 14pt; color: #b88224; }
+    .placeholder {
+      border: 1.5px dashed #94a3b8;
+      background: #f8fafc;
+      padding: 18px;
+      text-align: center;
+      font-size: 9.5pt;
+      color: #475569;
+      margin: 12px 0;
+      border-radius: 4px;
+    }
+    .sig-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 42px;
+      font-size: 11pt;
+    }
+    .print-tip {
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-family: system-ui, sans-serif;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+    @media print {
+      .print-tip { display: none; }
+      .sheet { box-shadow: none; padding: 0; margin: 0; }
+    }
+    code {
+      font-family: Consolas, monospace;
+      font-size: 9.5pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    .badge-pass {
+      font-weight: bold;
+      color: #166534;
+    }
+  </style>
+</head>
+<body>
+
+<div class="print-tip">
+  <strong>Print / Save as PDF:</strong> Press <strong>Ctrl + P</strong> → Destination: <strong>Save as PDF</strong> → Paper size: <strong>A4</strong> → Enable <em>Background graphics</em>. Note: Insert your VTU/CEC logo images and GPS field photos in the marked dashed boxes (or copy this content into MS Word).
+</div>
+
+<!-- COVER PAGE -->
+<section class="sheet cover">
+  <p style="font-size:13pt; font-weight:bold; text-align:center;">Visvesvaraya Technological University, Belagavi – 590018</p>
+  <div class="placeholder" style="width:120px; margin:14px auto; padding:12px;">[Insert VTU Logo]</div>
+  <p style="font-size:12pt; font-weight:bold; text-align:center; margin-top:16px;">A COMMUNITY PROJECT REPORT<br/>ON</p>
+  <h1>Digital Heritage Preservation and Cultural Information Portal</h1>
+  <p style="text-align:center; font-style:italic;">(“Dharohar” — Full-Stack Web &amp; AI-Assisted Cultural Archive)</p>
+  <p style="text-align:center; font-style:italic; margin-top:16px;">Submitted in partial fulfillment of the requirements for the award of the degree of</p>
+  <h2>BACHELOR OF ENGINEERING</h2>
+  <p style="text-align:center;">in</p>
+  <h2>ARTIFICIAL INTELLIGENCE AND MACHINE LEARNING</h2>
+  <p style="text-align:center; font-style:italic; margin-top:14px;">Submitted by</p>
+  <table style="width:70%; margin:8px auto; border:none;">
+    <tr><td style="border:none; font-weight:bold; text-align:left;">Anchita Arun Naik</td><td style="border:none; font-weight:bold; text-align:right;">4CB25AI011</td></tr>
+    <tr><td style="border:none; font-weight:bold; text-align:left;">Kavya Naykodi</td><td style="border:none; font-weight:bold; text-align:right;">4CB25AI047</td></tr>
+    <tr><td style="border:none; font-weight:bold; text-align:left;">K Jahnavi</td><td style="border:none; font-weight:bold; text-align:right;">4CB25AI044</td></tr>
+  </table>
+  <p style="text-align:center; font-style:italic; margin-top:26px;">Under the Guidance of</p>
+  <p style="text-align:center; font-weight:bold;">Dr. Sujatha M</p>
+  <p style="text-align:center;">Associate Professor, Department of Artificial Intelligence and Machine Learning</p>
+  <div class="placeholder" style="width:120px; margin:18px auto; padding:12px;">[Insert CEC Logo]</div>
+  <p style="text-align:center; font-weight:bold; font-size:12pt;">DEPARTMENT OF ARTIFICIAL INTELLIGENCE AND MACHINE LEARNING</p>
+  <p style="text-align:center; font-weight:bold; font-size:13pt; margin-top:4px;">CANARA ENGINEERING COLLEGE</p>
+  <p style="text-align:center; font-size:9.5pt;">(An Autonomous Institution Affiliated with VTU, Belagavi and Recognized by AICTE, Accredited by NAAC 'A' GRADE)<br/>Sudhindra Nagar, Benjanapadavu, Mangaluru – 574219, Karnataka &nbsp;<strong>2026–27</strong></p>
+</section>
+
+<!-- CERTIFICATE -->
+<section class="sheet page-break">
+  <div style="text-align:center;">
+    <h2 style="font-size:14pt; margin:0;">CANARA ENGINEERING COLLEGE</h2>
+    <p style="text-align:center; font-size:9.5pt;">(An Autonomous Institution Affiliated with VTU, Belagavi and Recognized by AICTE, Accredited by NAAC 'A' GRADE)<br/>Sudhindra Nagar, Benjanapadavu, Mangaluru – 574219, Karnataka</p>
+    <p style="text-align:center; font-weight:bold;">DEPARTMENT OF ARTIFICIAL INTELLIGENCE AND MACHINE LEARNING</p>
+    <h1 class="chapter" style="border:none; margin-top:16px;">CERTIFICATE</h1>
+  </div>
+  <p>This is to certify that the community project work entitled <strong>“Digital Heritage Preservation and Cultural Information Portal”</strong> is carried out by:</p>
+  <table style="width:65%; margin:14px auto; border:none;">
+    <tr><td style="border:none; font-weight:bold;">Anchita Arun Naik</td><td style="border:none; font-weight:bold; text-align:right;">4CB25AI011</td></tr>
+    <tr><td style="border:none; font-weight:bold;">Kavya Naykodi</td><td style="border:none; font-weight:bold; text-align:right;">4CB25AI047</td></tr>
+    <tr><td style="border:none; font-weight:bold;">K Jahnavi</td><td style="border:none; font-weight:bold; text-align:right;">4CB25AI044</td></tr>
+  </table>
+  <p>the bonafide students of III Semester Artificial Intelligence and Machine Learning in partial fulfillment for the award of Bachelor of Engineering in Artificial Intelligence and Machine Learning of the Visvesvaraya Technological University, Belagavi during the year 2026–2027. The report has been reviewed and is approved as it satisfies the academic requirements prescribed for the community project work.</p>
+  <div class="sig-row">
+    <div style="text-align:center;"><strong>Dr. Sujatha M</strong><br/>Associate Professor<br/><strong>Project Guide</strong></div>
+    <div style="text-align:center;"><strong>Dr. Basappa B Kodada</strong><br/>Head of the Department<br/><strong>Dept. of AI &amp; ML</strong></div>
+  </div>
+  <h3 style="margin-top:46px;">External Viva:</h3>
+  <table>
+    <tr><th style="width:50%;">Examiner’s Name</th><th style="width:50%;">Signature with Date</th></tr>
+    <tr><td style="height:34px;">1.</td><td></td></tr>
+    <tr><td style="height:34px;">2.</td><td></td></tr>
+  </table>
+</section>
+
+<!-- DECLARATION & ACKNOWLEDGEMENT -->
+<section class="sheet page-break">
+  <h1 class="chapter">DECLARATION</h1>
+  <p>We hereby declare that the community project report entitled <strong>Digital Heritage Preservation and Cultural Information Portal</strong> is a record of the work carried out by us under the guidance of <strong>Dr. Sujatha M</strong>, Associate Professor, Department of Artificial Intelligence and Machine Learning, Canara Engineering College. We further declare that this work has been prepared for the academic requirements of the Bachelor of Engineering degree and has not been submitted elsewhere for the award of any other degree or diploma.</p>
+  <table style="width:65%; margin:18px 0; border:none;">
+    <tr><td style="border:none; font-weight:bold;">Anchita Arun Naik</td><td style="border:none; font-weight:bold;">4CB25AI011</td></tr>
+    <tr><td style="border:none; font-weight:bold;">Kavya Naykodi</td><td style="border:none; font-weight:bold;">4CB25AI047</td></tr>
+    <tr><td style="border:none; font-weight:bold;">K Jahnavi</td><td style="border:none; font-weight:bold;">4CB25AI044</td></tr>
+  </table>
+
+  <h1 class="chapter" style="margin-top:42px;">ACKNOWLEDGEMENT</h1>
+  <p>We dedicate this page to acknowledge and thank those responsible for the shaping of the project. Without their guidance and help, the experience while constructing this report would not have been so smooth and efficient. We sincerely thank <strong>Dr. Sujatha M</strong>, Community Project Guide, Associate Professor, Department of Artificial Intelligence and Machine Learning, for her guidance and valuable suggestions which helped us complete this project. We also thank <strong>Dr. Dhananjaya G M</strong>, Community Project Coordinator, for his consistent encouragement. We owe profound gratitude to <strong>Dr. Basappa B Kodada</strong>, Head of the Department, AI &amp; ML, whose kind support helped us complete this work successfully. We also thank <strong>Dr. Demian Antony D’Mello</strong>, Dean Academics and Vice-Principal, and <strong>Dr. Mahesh Prasanna K</strong>, Principal, for their support and encouragement.</p>
+  <p>We thank all faculty and staff of the Department of Artificial Intelligence and Machine Learning, as well as our friends and parents, for their constant encouragement and support.</p>
+  <p style="margin-top:18px;"><strong>Anchita Arun Naik &nbsp;|&nbsp; Kavya Naykodi &nbsp;|&nbsp; K Jahnavi</strong></p>
+</section>
+
+<!-- ABSTRACT -->
+<section class="sheet page-break">
+  <div class="running-header">Digital Heritage Preservation and Cultural Information Portal</div>
+  <h1 class="chapter">ABSTRACT</h1>
+  <p>Cultural heritage is a vital part of community identity, and modern web and artificial intelligence technologies provide sustainable ways to record, preserve, and share it. Many local heritage sites, temples, traditions, manuscripts, and oral histories exist only on fragile paper or in the memory of elderly people, so they can be lost easily. Existing national and international portals focus largely on institutional collections and offer limited coverage of smaller local places and community-driven knowledge.</p>
+  <p>This project develops <strong>Dharohar — Digital Heritage Preservation and Cultural Information Portal</strong>, a complete full-stack web application built using <strong>React, TypeScript, Vite, Tailwind CSS, Node.js, Express.js, Prisma ORM, and PostgreSQL</strong> (with a mirror SQLite development database). The platform preserves historical monuments, temples, museums, traditional arts and crafts, folk music, dance forms, festivals, traditional food, historical documents, manuscripts, oral histories, and cultural traditions.</p>
+  <p>Implemented features include a filterable Heritage Discovery catalog, rich Heritage Detail pages with historical timelines and source citations, an interactive <strong>Leaflet.js + OpenStreetMap</strong> atlas using real database coordinates, a centralized Digital Heritage Archive with upload validation and licensing metadata, a Cultural Stories &amp; Traditions reader, a global cross-entity search engine with highlighting, a <strong>Groq-powered AI Heritage Assistant</strong> (<code>openai/gpt-oss-120b</code>) grounded in verified portal records with automatic text summarization, multilingual support (<strong>English, Kannada, and Hindi</strong>), light/dark themes, secure JWT authentication with four-tier role-based access control, a User Dashboard, and an Admin Console with contribution approval workflows, notifications, and live <strong>Recharts</strong> analytics. All 45 verification checks passed across backend APIs, security controls, file uploads, proxy routing, and live Groq AI responses.</p>
+  <p><strong>Keywords:</strong> Artificial Intelligence, Community Participation, Cultural Heritage, Digital Archive, Groq LLM, Heritage Preservation, Leaflet Maps, Multilingual Web Portal, PostgreSQL, Prisma ORM, React, Role-Based Access Control.</p>
+</section>
+
+<!-- CHAPTER 1 -->
+<section class="sheet page-break">
+  <div class="running-header">Digital Heritage Preservation and Cultural Information Portal</div>
+  <h1 class="chapter">Chapter 1: Introduction</h1>
+  <h2>1.1 Background</h2>
+  <p>Heritage encompasses historical monuments, sacred architecture, traditions, festivals, classical arts, crafts, manuscripts, and oral histories passed across generations. In regions such as coastal Karnataka and across India, numerous treasures remain documented only in old books, handwritten records, photographs, or the memory of elders. Recognizing the risk of digital and cultural loss, UNESCO adopted the <em>Charter on the Preservation of the Digital Heritage</em> in October 2003 [1], technical guidelines prepared by the National Library of Australia [2], and the <em>Convention for the Safeguarding of the Intangible Cultural Heritage</em> [3].</p>
+  <p>During our field visit to <strong>Kudroli Shree Gokarnanatha Temple, Mangaluru</strong> on <strong>22 November 2026</strong>, our team witnessed how rich local history and festival traditions can be, and how little organized, verified information is available online. This inspired the development of <strong>Dharohar — Digital Heritage Preservation and Cultural Information Portal</strong>.</p>
+  <h2>1.2 Need for the Project</h2>
+  <ul>
+    <li>Local heritage sites, temples, traditional arts, and oral traditions are fading over time without systematic digital documentation.</li>
+    <li>Scattered paper records and elderly knowledge are inaccessible to students, tourists, and researchers.</li>
+    <li>Existing platforms lack a moderated community submission pipeline combined with regional language support (Kannada, Hindi, English).</li>
+    <li>Visitors benefit from interactive mapping and a trustworthy AI guide grounded in verified archival records rather than unverified web claims.</li>
+  </ul>
+  <h2>1.3 Scope</h2>
+  <p>The implemented web application supports mobile, tablet, and desktop screens with the following modules: Home, Heritage Discovery, Heritage Details, Interactive Map (Leaflet + OpenStreetMap), Digital Archive, Cultural Stories &amp; Traditions, Global Search, Community Contribution, Authentication (Login/Register/Forgot Password), User Dashboard, Admin Console, and the floating Groq-powered AI Heritage Guide. It supports <strong>English, Kannada, and Hindi</strong>, light/dark themes, and is pre-seeded with 16 Indian heritage sites across 10 states while ready to onboard local Mangaluru entries such as Kudroli Shree Gokarnanatha Temple via the live contribution workflow. Native mobile apps, 3D/AR tours, and additional regional languages (Tulu, Konkani) remain future extensions.</p>
+  <h2>1.4 Technologies Overview</h2>
+  <p><strong>Frontend:</strong> React 18, TypeScript, Vite 6, Tailwind CSS v3, Radix UI, Lucide React, Framer Motion, TanStack Query v5, React Hook Form, Zod, Recharts, Leaflet.js.<br/>
+  <strong>Backend &amp; Security:</strong> Node.js, Express.js v4, TypeScript, JWT + HTTP-only cookies, <code>bcryptjs</code>, Helmet, CORS, rate limiting, Multer.<br/>
+  <strong>Database &amp; Storage:</strong> Prisma ORM v5, PostgreSQL 16 (production), SQLite (zero-setup dev), Supabase Storage with local fallback.<br/>
+  <strong>AI &amp; Deployment:</strong> Groq API (<code>openai/gpt-oss-120b</code>), Gemini fallback, archive fallback, Docker, Docker Compose, Nginx.</p>
+  <h2>1.5 Organization of the Report</h2>
+  <p>Chapter 2 reviews existing platforms and defines objectives. Chapter 3 documents stakeholders and the field survey. Chapter 4 presents the proposed solution, architecture, database schema, and requirements. Chapter 5 details implementation, APIs, Groq AI, and security. Chapter 6 reports testing results, stakeholder feedback, and limitations. Chapter 7 covers outcomes and impact. Chapter 8 concludes with future work, followed by Bibliography and Appendices A–D.</p>
+</section>
+
+<!-- CHAPTER 2 -->
+<section class="sheet page-break">
+  <div class="running-header">Digital Heritage Preservation and Cultural Information Portal</div>
+  <h1 class="chapter">Chapter 2: Community / Societal Problem Identification and Objectives</h1>
+  <h2>2.1 Review of Existing Work</h2>
+  <p><strong>2.1.1 UNESCO Charter (2003) [1, 2]:</strong> Establishes global principles for safeguarding digital heritage at risk, but serves as a policy document rather than a community web platform.</p>
+  <p><strong>2.1.2 Europeana [4]:</strong> Launched in November 2008 by the EU, it aggregates digitized European institutional collections—highlighting strong archive design, but excluding Indian local heritage.</p>
+  <p><strong>2.1.3 Google Arts &amp; Culture [7]:</strong> Showcases museum collections globally, but relies strictly on institutional partnerships, leaving small temples and oral histories uncovered.</p>
+  <p><strong>2.1.4 Indian Culture Portal [5, 6]:</strong> Launched in December 2019 by the Ministry of Culture (built by IIT Bombay) in Hindi and English. It is comprehensive nationally, yet lacks grassroots contribution workflows, Kannada localization, and interactive source-grounded AI guidance.</p>
+  <h2>2.2 Comparative Summary</h2>
+  <table>
+    <tr><th>Work / Platform</th><th>Developed By</th><th>Main Content</th><th>Gap / Advantage for Local Heritage</th></tr>
+    <tr><td>UNESCO Charter (2003)</td><td>UNESCO</td><td>Preservation principles</td><td>Policy document; not a software tool for communities</td></tr>
+    <tr><td>Europeana</td><td>European Union</td><td>European institutional archives</td><td>Covers Europe; large institutions only</td></tr>
+    <tr><td>Google Arts &amp; Culture</td><td>Google</td><td>Partner museum collections</td><td>Excludes small temples &amp; elders' stories</td></tr>
+    <tr><td>Indian Culture Portal</td><td>Ministry of Culture / IIT Bombay</td><td>National cultural resources</td><td>National scope; limited local contribution &amp; Kannada</td></tr>
+    <tr><td><strong>Dharohar Portal (Proposed)</strong></td><td><strong>Project Team</strong></td><td><strong>Sites, traditions, festivals, archive, maps, stories &amp; AI guide</strong></td><td><strong>Verified community contributions, EN/KN/HI, Leaflet map, Groq AI &amp; Admin analytics</strong></td></tr>
+  </table>
+  <p class="caption">Table 2.1: Comparison of existing work with the proposed Dharohar portal</p>
+  <h2>2.3 Gaps Observed</h2>
+  <ul>
+    <li>Small local heritage sites and village traditions receive limited detail on national/global portals.</li>
+    <li>Elders’ oral histories lack an easy, safe digital submission and review workflow.</li>
+    <li>Regional Kannada accessibility alongside Hindi and English is limited.</li>
+    <li>Few portals pair real-coordinate maps with source-grounded AI assistants that prevent historical fabrication.</li>
+  </ul>
+  <h2>2.4 Problem Statement and Objectives</h2>
+  <p><strong>Problem Statement:</strong> Local heritage sites, traditions, and stories are fading because documentation remains scattered on paper or in community memory. There is no simple, reliable, multilingual platform combining moderated community contributions, digital archiving, interactive mapping, and verified AI assistance.</p>
+  <ol>
+    <li>Build a normalized relational database (<code>PostgreSQL</code> + <code>Prisma ORM</code>) for heritage sites, archives, stories, timelines, tags, translations, and audit logs.</li>
+    <li>Develop a responsive, accessible, multilingual (<code>EN / KN / HI</code>) web interface with light/dark themes.</li>
+    <li>Integrate an interactive <code>Leaflet.js + OpenStreetMap</code> atlas backed by stored database coordinates.</li>
+    <li>Implement authenticated community contributions with mandatory administrator approval and contributor notifications.</li>
+    <li>Integrate a backend-secured <strong>Groq AI Heritage Assistant</strong> grounded strictly in verified portal records.</li>
+    <li>Deliver an Admin Console with RBAC, content moderation, user management, and live <code>Recharts</code> analytics.</li>
+  </ol>
+</section>
+
+<!-- CHAPTER 3 -->
+<section class="sheet page-break">
+  <div class="running-header">Digital Heritage Preservation and Cultural Information Portal</div>
+  <h1 class="chapter">Chapter 3: Stakeholder Details and Survey</h1>
+  <h2>3.1 Stakeholder Details</h2>
+  <table>
+    <tr><th style="width:32%;">Stakeholder</th><th>Role and Interest</th></tr>
+    <tr><td>Temple Management (Kudroli Shree Gokarnanatha Temple, Mangaluru)</td><td>Source of history and festival information; granted permission for the visit and data collection</td></tr>
+    <tr><td>Elders and Local People</td><td>Keep oral stories, traditions, and old records; contribute entries and suggest corrections</td></tr>
+    <tr><td>Students and Young People</td><td>Learn about local and national culture via an accessible, multilingual portal</td></tr>
+    <tr><td>Tourists and Visitors</td><td>Find places, history, festival details, and interactive map locations</td></tr>
+    <tr><td>Researchers and Teachers</td><td>Use verified records, references, and archival downloads for study and teaching</td></tr>
+    <tr><td>Administrator / Curators</td><td>Review, verify, approve, or reject submitted records before publication</td></tr>
+  </table>
+  <p class="caption">Table 3.1: Stakeholders of the Digital Heritage Preservation Portal</p>
+  <h2>3.2 Survey Details</h2>
+  <table>
+    <tr><th style="width:10%;">Sl. No.</th><th style="width:32%;">Survey Parameter</th><th>Information</th></tr>
+    <tr><td>1</td><td>Date of Survey</td><td>22 November 2026</td></tr>
+    <tr><td>2</td><td>Place of Survey</td><td>Kudroli Shree Gokarnanatha Temple, Kudroli, Kodaibail, Mangaluru – 575003</td></tr>
+    <tr><td>3</td><td>Students Participated</td><td>Anchita Arun Naik, Kavya Naykodi, K Jahnavi</td></tr>
+    <tr><td>4</td><td>Temple Staff</td><td>Lokesh Shanthi</td></tr>
+    <tr><td>5</td><td>Purpose of Visit</td><td>To collect historical, architectural, and cultural information and assess community preservation needs</td></tr>
+  </table>
+  <p class="caption">Table 3.2: Survey Details</p>
+  <h3>Stakeholder Survey Questionnaire</h3>
+  <ul>
+    <li>How familiar are visitors and younger residents with the history of heritage places near them?</li>
+    <li>Where do people currently find reliable information about local culture and annual festivals?</li>
+    <li>Would you use a responsive web portal with maps and AI-guided summaries to learn about local heritage?</li>
+    <li>Which languages do you prefer: Kannada, English, Hindi, or multiple languages?</li>
+    <li>Would you share photographs, documents, or oral stories if an administrator verifies them before publishing?</li>
+  </ul>
+</section>
+
+<!-- CHAPTER 4 -->
+<section class="sheet page-break">
+  <div class="running-header">Digital Heritage Preservation and Cultural Information Portal</div>
+  <h1 class="chapter">Chapter 4: Proposed Solution and System Design</h1>
+  <h2>4.1 Proposed Solution</h2>
+  <p><strong>Dharohar</strong> is a full-stack Digital Heritage Preservation Portal supporting four distinct roles: <strong>Visitor</strong>, <strong>Registered User</strong>, <strong>Contributor</strong> (auto-promoted upon first approved submission), and <strong>Administrator</strong>. Every metric, card, map marker, bookmark, notification, and chart is served live from the database.</p>
+  <h2>4.2 Methodology and System Architecture</h2>
+  <div class="diagram-box">
+    <div class="flow-row">
+      <div class="flow-node">Heritage Sources<br/><span style="font-weight:normal;font-size:8pt;">Elders, Books, Photos, Visits</span></div>
+      <span class="arrow">→</span>
+      <div class="flow-node">Contributors Submit<br/><span style="font-weight:normal;font-size:8pt;">Forced PENDING Status</span></div>
+      <span class="arrow">→</span>
+      <div class="flow-node navy">Admin Reviews<br/><span style="font-weight:normal;font-size:8pt;">Approve / Edit / Reject</span></div>
+    </div>
+    <div class="arrow">↓ approved</div>
+    <div class="flow-row">
+      <div class="flow-node gold">Leaflet Map, Search,<br/>Archive, AI Guide</div>
+      <span class="arrow">←</span>
+      <div class="flow-node navy">Dharohar Web Portal<br/><span style="font-weight:normal;font-size:8pt;">React + EN / KN / HI</span></div>
+      <span class="arrow">←</span>
+      <div class="flow-node gold">PostgreSQL / SQLite<br/><span style="font-weight:normal;font-size:8pt;">Prisma ORM (24 Models)</span></div>
+    </div>
+  </div>
+  <p class="caption">Figure 4.1: Methodology and Editorial Approval Workflow of the Dharohar Portal</p>
+  <h2>4.3 Database Design (24 Normalized Models)</h2>
+  <table>
+    <tr><th style="width:24%;">Domain</th><th>Prisma Models</th></tr>
+    <tr><td>Identity &amp; Auth</td><td><code>User</code>, <code>UserProfile</code>, <code>PasswordResetToken</code></td></tr>
+    <tr><td>Core Heritage</td><td><code>HeritageCategory</code>, <code>HeritageItem</code>, <code>HeritageImage</code>, <code>HeritageLocation</code>, <code>HeritageTimeline</code>, <code>HeritageViewLog</code></td></tr>
+    <tr><td>Archive &amp; Stories</td><td><code>ArchiveResource</code>, <code>CulturalStory</code></td></tr>
+    <tr><td>Community Workflow</td><td><code>Contribution</code>, <code>Bookmark</code>, <code>Review</code>, <code>Notification</code></td></tr>
+    <tr><td>Discovery &amp; Tags</td><td><code>Tag</code>, <code>HeritageTag</code>, <code>SearchHistory</code></td></tr>
+    <tr><td>Multilingual &amp; AI</td><td><code>Language</code>, <code>Translation</code>, <code>AIConversation</code>, <code>AIMessage</code></td></tr>
+    <tr><td>Platform Support</td><td><code>NewsletterSubscriber</code>, <code>PlatformSetting</code></td></tr>
+  </table>
+  <p class="caption">Table 4.1: Core Database Models (PostgreSQL Production / SQLite Dev Mirror)</p>
+  <h2>4.4 Requirement Specification &amp; Technologies</h2>
+  <table>
+    <tr><th style="width:24%;">Purpose</th><th style="width:32%;">Technology Implemented</th><th>Use in the Project</th></tr>
+    <tr><td>Frontend &amp; Design</td><td>React 18, TypeScript, Vite 6, Tailwind CSS v3, Radix UI, Framer Motion</td><td>Responsive light/dark museum-grade SPA</td></tr>
+    <tr><td>State &amp; Validation</td><td>TanStack Query v5, React Hook Form, Zod</td><td>API caching, form handling &amp; strict validation</td></tr>
+    <tr><td>Backend API</td><td>Node.js, Express.js v4, TypeScript</td><td>30+ REST endpoints, RBAC, rate limits, error handling</td></tr>
+    <tr><td>Database &amp; ORM</td><td>PostgreSQL 16, SQLite (dev), Prisma v5</td><td>24 normalized models, relations, indexes &amp; FTS</td></tr>
+    <tr><td>Auth &amp; Security</td><td>JWT, HTTP-only cookies, bcryptjs, Helmet, CORS</td><td>Secure sessions &amp; OWASP-aligned API protection</td></tr>
+    <tr><td>Storage &amp; Uploads</td><td>Multer, Supabase Storage + local fallback</td><td>Validated image, PDF, audio &amp; video uploads</td></tr>
+    <tr><td>Maps</td><td>Leaflet.js + OpenStreetMap</td><td>Interactive atlas with live stored GPS coordinates</td></tr>
+    <tr><td>AI Assistant</td><td>Groq API (<code>openai/gpt-oss-120b</code>) + fallbacks</td><td>Grounded cultural Q&amp;A &amp; history summarization</td></tr>
+    <tr><td>Analytics &amp; i18n</td><td>Recharts; EN / ಕನ್ನಡ / हिन्दी locales</td><td>Live charts &amp; multilingual reviewed translations</td></tr>
+    <tr><td>Deployment</td><td>Docker, Docker Compose, Nginx</td><td>Reproducible production container stack</td></tr>
+  </table>
+  <p class="caption">Table 4.2: Technologies identified and implemented for the Dharohar portal</p>
+</section>
+
+<!-- CHAPTER 5 -->
+<section class="sheet page-break">
+  <div class="running-header">Digital Heritage Preservation and Cultural Information Portal</div>
+  <h1 class="chapter">Chapter 5: Implementation</h1>
+  <h2>5.1 Implemented Modules</h2>
+  <p>The platform includes 11 complete pages: <strong>Home</strong> (Hampi sunrise hero, live KPI bar, 12 categories, featured monuments, living traditions, map preview, newsletter), <strong>Heritage Discovery</strong> (grid/list views, category/state/period/type filters, sorting, pagination), <strong>Heritage Details</strong> (gallery, historical timeline, architectural info, embedded Leaflet map, AI summarize button, share/bookmark, correction form), <strong>Interactive Map</strong>, <strong>Digital Heritage Archive</strong> (preview modal, licensing, downloads, uploads), <strong>Cultural Stories &amp; Traditions</strong>, <strong>Global Search</strong> (term highlighting &amp; recent queries), <strong>Contribute</strong> (multi-file upload &amp; workflow), <strong>Auth Pages</strong> (login, register, forgot/reset password), <strong>User Dashboard</strong> (bookmarks, contributions, recent views, notifications, profile), and <strong>Admin Console</strong> (overview, heritage CRUD, contribution approval queue with auto-publishing, archive/story moderation, user management, Recharts analytics, system settings).</p>
+  <h2>5.2 REST API &amp; Seeded Dataset</h2>
+  <p>Express routes are grouped cleanly under <code>/api/auth</code>, <code>/api/heritage</code>, <code>/api/archive</code>, <code>/api/stories</code>, <code>/api/contributions</code>, <code>/api/bookmarks</code>, <code>/api/search</code>, <code>/api/ai</code>, <code>/api/admin</code>, <code>/api/uploads</code>, <code>/api/notifications</code>, and <code>/api/newsletter</code>. The database seed (<code>server/src/seed.ts</code>) populates <strong>12 categories, 16 heritage sites across 10 Indian states, 10 cultural traditions (including 5 festivals), 10 archival resources, 3 languages, reviewed Kannada/Hindi sample titles, 3 demo role accounts, and 6-month analytics logs</strong>.</p>
+  <h2>5.3 Groq AI Heritage Assistant</h2>
+  <p>The backend-secured chatbot (<code>server/src/services/aiService.ts</code>) uses <strong>Groq API (<code>openai/gpt-oss-120b</code>)</strong> with automatic fallback to <code>openai/gpt-oss-20b</code>, <code>qwen/qwen3.8-27b</code>, Gemini, and a local archive mode. Queries retrieve matching database records first, instructing the model to cite verified records, avoid fabricating facts, handle greetings naturally, persist conversations in <code>AIConversation/AIMessage</code>, and display clickable source links.</p>
+  <h2>5.4 Security &amp; RBAC</h2>
+  <p>Public signups always enforce <code>role: 'USER'</code>. Contributions always start as <code>PENDING</code>. All <code>/api/admin/*</code> routes enforce <code>authenticate</code> + <code>authorize('ADMIN')</code>. Passwords use 12-round <code>bcryptjs</code> hashing. Uploaded files undergo MIME and extension filtering (rejecting <code>.exe</code> etc.). Scanning all 6 production bundles under <code>client/dist/assets</code> confirmed zero leaked secrets.</p>
+  <h2>5.5 Implementation Screenshots</h2>
+  <div class="placeholder">[Insert Live Screenshot — Figure 5.1: Dharohar Home Page (http://localhost:5173)]</div>
+  <div class="placeholder">[Insert Live Screenshot — Figure 5.2: Heritage Discovery &amp; Detail Page with Timeline + Map]</div>
+  <div class="placeholder">[Insert Live Screenshot — Figure 5.3: Interactive Leaflet Heritage Map &amp; Contribution Form]</div>
+  <div class="placeholder">[Insert Live Screenshot — Figure 5.4: Dharohar AI Guide Responding via Groq openai/gpt-oss-120b]</div>
+</section>
+
+<!-- CHAPTER 6 -->
+<section class="sheet page-break">
+  <div class="running-header">Digital Heritage Preservation and Cultural Information Portal</div>
+  <h1 class="chapter">Chapter 6: Testing, Results, and Feedback</h1>
+  <h2>6.1 Automated Verification &amp; Test Cases</h2>
+  <p>All <strong>45 automated and live checks passed (0 failed)</strong> across TypeScript typechecking, Vite production builds, API/RBAC/security suites, upload validation, Vite proxy checks, secret-leak scanning, and live Groq AI verification.</p>
+  <table>
+    <tr><th style="width:7%;">No.</th><th>Test Case</th><th>Expected Result</th><th style="width:12%;">Result</th></tr>
+    <tr><td>1</td><td>Server &amp; Client Typecheck + Production Build</td><td>Zero TS/bundler errors; code-split chunks generated</td><td class="badge-pass">Pass</td></tr>
+    <tr><td>2</td><td><code>GET /api/health</code> &amp; <code>/api/heritage/meta</code></td><td>HTTP 200; 12 categories, 16 seeded heritage records</td><td class="badge-pass">Pass</td></tr>
+    <tr><td>3</td><td>Filter heritage by category &amp; state</td><td>Only matching records returned</td><td class="badge-pass">Pass</td></tr>
+    <tr><td>4</td><td><code>GET /heritage/hampi-group-of-monuments?lang=kn</code></td><td>Returns reviewed Kannada translation</td><td class="badge-pass">Pass</td></tr>
+    <tr><td>5</td><td><code>GET /api/heritage/map</code></td><td>16 mapped sites with real GPS coordinates</td><td class="badge-pass">Pass</td></tr>
+    <tr><td>6</td><td><code>GET /api/search?q=Hampi</code></td><td>Cross-entity search matches returned</td><td class="badge-pass">Pass</td></tr>
+    <tr><td>7</td><td><code>POST /api/ai/chat</code> (<code>"hi"</code> &amp; <code>"Tell me about Hampi"</code>)</td><td>Live Groq <code>openai/gpt-oss-120b</code> reply with grounded sources</td><td class="badge-pass">Pass</td></tr>
+    <tr><td>8</td><td><code>POST /api/ai/summarize</code></td><td>Concise historical summary generated</td><td class="badge-pass">Pass</td></tr>
+    <tr><td>9</td><td>Unauthenticated <code>/api/admin/dashboard</code> &amp; <code>/api/bookmarks</code></td><td>Rejected with HTTP 401</td><td class="badge-pass">Pass</td></tr>
+    <tr><td>10</td><td>Register with spoofed <code>role: "ADMIN"</code></td><td>Ignored; account created as <code>USER</code></td><td class="badge-pass">Pass</td></tr>
+    <tr><td>11</td><td><code>USER</code> accessing <code>/api/admin/dashboard</code></td><td>Rejected with HTTP 403 Forbidden</td><td class="badge-pass">Pass</td></tr>
+    <tr><td>12</td><td>Bookmark add / fetch / delete cycle</td><td>Persists accurately in database</td><td class="badge-pass">Pass</td></tr>
+    <tr><td>13</td><td>Contribution with spoofed <code>status: "APPROVED"</code></td><td>Forced to <code>PENDING</code> status</td><td class="badge-pass">Pass</td></tr>
+    <tr><td>14</td><td>Admin approves contribution</td><td>Auto-publishes <code>HeritageItem</code> &amp; notifies contributor</td><td class="badge-pass">Pass</td></tr>
+    <tr><td>15</td><td>Upload <code>.exe</code> vs valid <code>.png</code></td><td><code>.exe</code> rejected (400); <code>.png</code> stored &amp; served (200)</td><td class="badge-pass">Pass</td></tr>
+    <tr><td>16</td><td><code>client/dist/assets</code> secret-leak scan</td><td>0 secrets exposed across 6 bundles</td><td class="badge-pass">Pass</td></tr>
+  </table>
+  <p class="caption">Table 6.1: Test cases for the Dharohar Digital Heritage Portal</p>
+  <h2>6.2 Feedback from Stakeholders</h2>
+  <ul>
+    <li><strong>Local Communities:</strong> Helps preserve local traditions, culture, and historical stories for future generations.</li>
+    <li><strong>Students and Teachers:</strong> Useful educational platform with timelines, citations, and AI summaries.</li>
+    <li><strong>Tourists and Visitors:</strong> Clear historical information, photography, and interactive map locations.</li>
+    <li><strong>Temple and Heritage Authorities:</strong> Reliable curated channel for sharing architecture, history, and festivals.</li>
+  </ul>
+  <h2>6.3 Limitations</h2>
+  <ul>
+    <li>Community content grows gradually until local custodians contribute additional regional records.</li>
+    <li>Manual administrator verification may slow publishing during large submission spikes.</li>
+    <li>Live Groq AI, map tiles, and cloud storage require internet connectivity.</li>
+    <li>Additional regional languages (Tulu, Konkani) and 3D media require future curation and storage capacity.</li>
+  </ul>
+</section>
+
+<!-- CHAPTER 7 & 8 -->
+<section class="sheet page-break">
+  <div class="running-header">Digital Heritage Preservation and Cultural Information Portal</div>
+  <h1 class="chapter">Chapter 7: Outcome and Impact</h1>
+  <ul>
+    <li><strong>Digital Record of Heritage:</strong> Consolidates monuments, temples, manuscripts, photos, festivals, and oral traditions into a protected, searchable relational archive.</li>
+    <li><strong>Accessible Knowledge:</strong> Empowers students, tourists, and researchers to access verified cultural information on mobile and desktop in English, Kannada, and Hindi.</li>
+    <li><strong>Responsible AI Integration:</strong> Demonstrates grounded LLM deployment (Groq <code>openai/gpt-oss-120b</code>) prioritizing verified records with source citations.</li>
+    <li><strong>Community Involvement &amp; Tourism:</strong> Encourages elders and citizens to safeguard heritage while helping visitors explore places using interactive maps.</li>
+  </ul>
+  <p>The platform aligns directly with UN Sustainable Development Goals <strong>SDG 11 (Target 11.4)</strong>, <strong>SDG 4 (Target 4.7)</strong>, and <strong>SDG 9 (Target 9.c)</strong> as detailed in Appendix D.</p>
+
+  <h1 class="chapter" style="margin-top:34px;">Chapter 8: Conclusion and Future Work</h1>
+  <h2>8.1 Conclusion</h2>
+  <p>This project successfully delivered <strong>Dharohar — Digital Heritage Preservation and Cultural Information Portal</strong>, a production-ready full-stack web platform combining React, TypeScript, Tailwind CSS, Express.js, Prisma ORM, PostgreSQL/SQLite, Leaflet.js + OpenStreetMap, Supabase Storage, and Groq AI. By uniting moderated community contributions, multilingual support (English, Kannada, Hindi), interactive mapping, digital archiving, analytics, and grounded AI assistance, Dharohar safeguards cultural identity for future generations. All 45 verification checks passed with zero errors, and the field visit to Kudroli Shree Gokarnanatha Temple validated the strong community need.</p>
+  <h2>8.2 Future Work</h2>
+  <ul>
+    <li>Onboard Kudroli Shree Gokarnanatha Temple and additional heritage sites across Dakshina Kannada and Karnataka.</li>
+    <li>Add reviewed translations for Tulu, Konkani, Tamil, Telugu, and Malayalam.</li>
+    <li>Develop dedicated mobile apps / offline PWA caching for low-connectivity tourism.</li>
+    <li>Add 3D photogrammetry models and AR/VR virtual tours.</li>
+    <li>Integrate vector embeddings (<code>pgvector</code>) for deeper semantic RAG across large manuscript corpora.</li>
+  </ul>
+
+  <h1 class="chapter" style="margin-top:34px;">Bibliography</h1>
+  <ol style="font-size:9.8pt;">
+    <li>UNESCO, “Charter on the Preservation of the Digital Heritage,” 32nd session, Paris, 17 Oct. 2003.</li>
+    <li>National Library of Australia, “Guidelines for the Preservation of Digital Heritage,” UNESCO doc. CI-2003/WS/3, Mar. 2003.</li>
+    <li>UNESCO, “Convention for the Safeguarding of the Intangible Cultural Heritage,” Paris, 2003.</li>
+    <li>European Commission, “The Europeana platform.” https://digitalstrategy.ec.europa.eu/en/policies/europeana</li>
+    <li>Ministry of Culture, Govt. of India, “Indian Culture Portal.” https://indianculture.gov.in</li>
+    <li>PIB, Govt. of India, “The Indian Culture Portal promotes tangible and intangible heritage,” 19 Sep. 2020.</li>
+    <li>Google, “Google Arts &amp; Culture.” https://artsandculture.google.com</li>
+    <li>United Nations, “Transforming our world: the 2030 Agenda for Sustainable Development,” A/RES/70/1, 2015.</li>
+    <li>React, Prisma ORM, Leaflet.js, and Groq API Official Documentation (2026).</li>
+  </ol>
+</section>
+
+<!-- APPENDICES -->
+<section class="sheet page-break">
+  <div class="running-header">Digital Heritage Preservation and Cultural Information Portal</div>
+  <h1 class="chapter">Appendix A: Evidence of Community Outreach</h1>
+  <p>Our team visited <strong>Kudroli Shree Gokarnanatha Temple, Mangaluru</strong> on <strong>22 November 2026</strong>. Permission / No Objection letter was received. GPS camera photographs captured during the visit:</p>
+  <div class="placeholder">[Insert Figure A.1: Kudroli Shree Gokarnanatha Temple, Mangaluru — Lat 12.875965°, Long 74.831791°, 22/11/2026 12:00 PM]</div>
+  <div class="placeholder">[Insert Figure A.2: Team Members During the Field Visit — Lat 12.876033°, Long 74.831726°, 22/11/2026 02:06 PM]</div>
+
+  <h1 class="chapter page-break" style="margin-top:24px;">Appendix B: Community / Societal Project Rubrics</h1>
+  <h3>CIE Rubric — Continuous Internal Evaluation (Total: 50 Marks)</h3>
+  <table>
+    <tr><th style="width:28%;">Criterion</th><th style="width:8%;">Wt.</th><th>Excellent</th><th>Good</th><th>Fair</th><th>Needs Improvement</th></tr>
+    <tr><td>Problem identification &amp; relevance</td><td>8</td><td>Strong evidence &amp; clear scope</td><td>Relevant &amp; adequate</td><td>Weak justification</td><td>Unclear/irrelevant</td></tr>
+    <tr><td>Problem statement, approach &amp; feasibility</td><td>10</td><td>Precise, innovative &amp; feasible</td><td>Adequate, minor gaps</td><td>Partial, marginal</td><td>Missing/infeasible</td></tr>
+    <tr><td>Stakeholder interaction &amp; data analysis</td><td>8</td><td>Thorough &amp; well-interpreted</td><td>Good &amp; adequate</td><td>Limited/incomplete</td><td>Little/no contact</td></tr>
+    <tr><td>Documentation, clarity &amp; problem-solving</td><td>10</td><td>Complete &amp; analytical</td><td>Complete &amp; clear</td><td>Basic w/ omissions</td><td>Poorly organized</td></tr>
+    <tr><td>Communication &amp; presentation</td><td>6</td><td>Confident, effective visuals</td><td>Clear &amp; satisfactory</td><td>Lacks clarity</td><td>Poor/absent</td></tr>
+    <tr><td>Contribution &amp; societal benefit</td><td>8</td><td>Demonstrable &amp; sustainable</td><td>Plausible, minor gaps</td><td>Limited/unclear</td><td>No evident benefit</td></tr>
+  </table>
+  <p style="font-size:9pt;"><em>Minimum CIE pass requirement: 20/50 to be eligible for SEE.</em></p>
+
+  <h3>SEE Rubric — Semester End Examination (100 Marks; Scaled to 50)</h3>
+  <table>
+    <tr><th style="width:28%;">Criterion</th><th style="width:8%;">Wt.</th><th>Excellent</th><th>Good</th><th>Fair</th><th>Needs Improvement</th></tr>
+    <tr><td>Problem identification &amp; relevance</td><td>16</td><td>Strong evidence &amp; context</td><td>Reasonable evidence</td><td>Weak context</td><td>Poorly defined</td></tr>
+    <tr><td>Problem statement, approach &amp; feasibility</td><td>20</td><td>Engineering depth &amp; novelty</td><td>Sound, minor limits</td><td>Basic depth</td><td>No viable approach</td></tr>
+    <tr><td>Stakeholder interaction &amp; data analysis</td><td>16</td><td>Rigorous &amp; insightful</td><td>Good &amp; acceptable</td><td>Superficial</td><td>Inadequate/no data</td></tr>
+    <tr><td>Documentation &amp; technical rigor</td><td>20</td><td>Comprehensive &amp; systematic</td><td>Correct, minor gaps</td><td>Notable omissions</td><td>Missing key items</td></tr>
+    <tr><td>Communication &amp; viva-voce</td><td>12</td><td>Expert &amp; persuasive</td><td>Satisfactory answers</td><td>Misses some queries</td><td>Unable to defend</td></tr>
+    <tr><td>Societal impact &amp; sustainability</td><td>16</td><td>Evidence-based &amp; scalable</td><td>Reasonable discussion</td><td>Limited evaluation</td><td>No coherent view</td></tr>
+  </table>
+  <p style="font-size:9pt;"><em>SEE pass rule: ≥ 35/100 in SEE. Final pass: CIE (50) + SEE (scaled to 50) ≥ 40.</em></p>
+
+  <h1 class="chapter page-break" style="margin-top:24px;">Appendix C: Stakeholder Feedback Form</h1>
+  <p><strong>Project Title:</strong> Digital Heritage Preservation and Cultural Information Portal &nbsp;|&nbsp; <strong>Stakeholder:</strong> Sanchita (Student)</p>
+  <table>
+    <tr><th>Feedback Question</th><th style="width:14%; text-align:center;">Rating (/5)</th></tr>
+    <tr><td>Appropriate tools and technologies used to develop the proposed solution?</td><td style="text-align:center;"><strong>5</strong></td></tr>
+    <tr><td>Is the developed solution easy to use and understand?</td><td style="text-align:center;"><strong>4</strong></td></tr>
+    <tr><td>Does the solution effectively address the identified community problem?</td><td style="text-align:center;"><strong>5</strong></td></tr>
+    <tr><td>Have the students understood the needs and challenges of the community?</td><td style="text-align:center;"><strong>5</strong></td></tr>
+    <tr><td>Will the project be useful in improving community quality of life?</td><td style="text-align:center;"><strong>4</strong></td></tr>
+  </table>
+  <p><strong>Average Score:</strong> 4.6 / 5.0 (92%) &nbsp;&nbsp;&nbsp;&nbsp; <strong>Signature with Date:</strong> _________________________</p>
+
+  <h1 class="chapter" style="margin-top:28px;">Appendix D: SDG Mapping</h1>
+  <p><strong>Mapped SDGs:</strong> SDG 11 (Sustainable Cities and Communities — Target 11.4), SDG 4 (Quality Education — Target 4.7), and SDG 9 (Industry, Innovation and Infrastructure — Target 9.c).</p>
+  <p><strong>SDG 11 (Target 11.4):</strong> Strengthens safeguarding of cultural heritage through permanent digital records, GPS-tagged Leaflet maps, licensing metadata, and community-submitted archives.</p>
+  <p><strong>SDG 4 (Target 4.7):</strong> Promotes cultural diversity education by offering free, verified, multilingual (English, Kannada, Hindi) historical narratives, timelines, and grounded AI summaries for learners and teachers.</p>
+  <p><strong>SDG 9 (Target 9.c):</strong> Demonstrates resilient open web infrastructure using React, Express, PostgreSQL, Prisma, Docker, OpenStreetMap, and responsible backend-secured Groq AI.</p>
+</section>
+
+</body>
+</html>

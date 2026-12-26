@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: dharohar-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: .
+    buildCommand: cd server && npm install --include=dev && npx prisma generate --schema=../prisma/schema.prisma && npm run build
+    startCommand: cd server && npx prisma db push --schema=../prisma/schema.prisma && node dist/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DB_PROVIDER
+        value: postgresql
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dharohar-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: STORAGE_PROVIDER
+        value: local
+      - key: CORS_ORIGINS
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+
+databases:
+  - name: dharohar-db
+    plan: free
+    region: singapore
+    databaseName: dharohar_heritage
+    user: dharohar

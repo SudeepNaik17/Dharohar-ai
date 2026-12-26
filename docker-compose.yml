@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dharohar-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dharohar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dharohar_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-dharohar_heritage}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dharohar} -d ${POSTGRES_DB:-dharohar_heritage}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: dharohar-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      DB_PROVIDER: postgresql
+      DATABASE_URL: postgresql://${POSTGRES_USER:-dharohar}:${POSTGRES_PASSWORD:-dharohar_dev_password}@postgres:5432/${POSTGRES_DB:-dharohar_heritage}?schema=public
+    ports:
+      - "5000:5000"
+    volumes:
+      - uploads_data:/app/server/uploads
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: dharohar-web
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
+  uploads_data:

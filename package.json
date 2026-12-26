@@ -1,0 +1,31 @@
+{
+  "name": "dharohar-heritage-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Digital Heritage Preservation and Cultural Information Portal",
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n \"API,WEB\" -c \"yellow,cyan\" \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build": "npm run build --prefix server && npm run build --prefix client",
+    "build:server": "npm run build --prefix server",
+    "build:client": "npm run build --prefix client",
+    "start": "npm run start --prefix server",
+    "db:generate:pg": "npx --prefix server prisma generate --schema=../prisma/schema.prisma",
+    "db:migrate:pg": "npx --prefix server prisma migrate dev --schema=../prisma/schema.prisma",
+    "db:deploy:pg": "npx --prefix server prisma migrate deploy --schema=../prisma/schema.prisma",
+    "db:generate:dev": "npx --prefix server prisma generate --schema=../prisma/schema.dev.prisma",
+    "db:push:dev": "npx --prefix server prisma db push --schema=../prisma/schema.dev.prisma",
+    "db:seed": "npm run seed --prefix server",
+    "db:setup:dev": "npm run db:generate:dev && npm run db:push:dev && npm run db:seed",
+    "typecheck": "npm run typecheck --prefix server && npm run typecheck --prefix client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prisma": "^5.22.0"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0"
+  }
+}
