@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../config/prisma';
 import { authenticate, authorize, optionalAuth } from '../middleware/auth';
 import { asyncHandler, AppError, validateBody } from '../middleware/errorHandler';
-import { parsePagination, buildPaginationMeta, slugify } from '../utils/pagination';
+import { parsePagination, buildPaginationMeta, slugify, ciContains } from '../utils/pagination';
 import {
   heritageCreateSchema,
   heritageUpdateSchema,
@@ -84,10 +84,11 @@ router.get(
         ...(q
           ? {
               OR: [
-                { title: { contains: q } },
-                { shortDescription: { contains: q } },
-                { location: { city: { contains: q } } },
-                { location: { state: { contains: q } } },
+                { title: ciContains(q) },
+                { shortDescription: ciContains(q) },
+                { location: { city: ciContains(q) } },
+                { location: { state: ciContains(q) } },
+                { category: { name: ciContains(q) } },
               ],
             }
           : {}),
@@ -155,13 +156,14 @@ router.get(
       ...(q
         ? {
             OR: [
-              { title: { contains: q } },
-              { subtitle: { contains: q } },
-              { shortDescription: { contains: q } },
-              { historicalPeriod: { contains: q } },
-              { location: { city: { contains: q } } },
-              { location: { state: { contains: q } } },
-              { category: { name: { contains: q } } },
+              { title: ciContains(q) },
+              { subtitle: ciContains(q) },
+              { shortDescription: ciContains(q) },
+              { detailedDescription: ciContains(q) },
+              { historicalPeriod: ciContains(q) },
+              { location: { city: ciContains(q) } },
+              { location: { state: ciContains(q) } },
+              { category: { name: ciContains(q) } },
             ],
           }
         : {}),

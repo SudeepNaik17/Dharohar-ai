@@ -3,6 +3,7 @@ import { prisma } from '../config/prisma';
 import { authenticate, optionalAuth } from '../middleware/auth';
 import { asyncHandler } from '../middleware/errorHandler';
 import { performGlobalSearch } from '../services/searchService';
+import { ciContains } from '../utils/pagination';
 
 const router = Router();
 
@@ -54,7 +55,7 @@ router.get(
       prisma.heritageItem.findMany({
         where: {
           status: 'PUBLISHED',
-          OR: [{ title: { contains: q } }, { location: { state: { contains: q } } }, { location: { city: { contains: q } } }],
+          OR: [{ title: ciContains(q) }, { location: { state: ciContains(q) } }, { location: { city: ciContains(q) } }],
         },
         select: { title: true, slug: true, location: { select: { state: true } } },
         take: 5,
@@ -62,7 +63,7 @@ router.get(
       prisma.culturalStory.findMany({
         where: {
           status: 'PUBLISHED',
-          OR: [{ title: { contains: q } }, { state: { contains: q } }],
+          OR: [{ title: ciContains(q) }, { state: ciContains(q) }],
         },
         select: { title: true, slug: true, state: true },
         take: 4,

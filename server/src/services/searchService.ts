@@ -54,7 +54,15 @@ export async function performGlobalSearch(filters: SearchFilters, userId?: strin
               : {}),
             ...(q
               ? pgMatchedHeritageIds
-                ? { id: { in: pgMatchedHeritageIds } }
+                ? {
+                    OR: [
+                      { id: { in: pgMatchedHeritageIds } },
+                      { title: ciContains(q) },
+                      { shortDescription: ciContains(q) },
+                      { location: { city: ciContains(q) } },
+                      { location: { state: ciContains(q) } },
+                    ],
+                  }
                 : {
                     OR: [
                       { title: ciContains(q) },

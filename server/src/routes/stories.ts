@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../config/prisma';
 import { authenticate, authorize, optionalAuth } from '../middleware/auth';
 import { asyncHandler, AppError, validateBody } from '../middleware/errorHandler';
-import { parsePagination, buildPaginationMeta, slugify } from '../utils/pagination';
+import { parsePagination, buildPaginationMeta, slugify, ciContains } from '../utils/pagination';
 import { storyCreateSchema } from '../validators/schemas';
 
 const router = Router();
@@ -27,11 +27,12 @@ router.get(
       ...(q
         ? {
             OR: [
-              { title: { contains: q } },
-              { summary: { contains: q } },
-              { region: { contains: q } },
-              { state: { contains: q } },
-              { storyType: { contains: q } },
+              { title: ciContains(q) },
+              { summary: ciContains(q) },
+              { content: ciContains(q) },
+              { region: ciContains(q) },
+              { state: ciContains(q) },
+              { storyType: ciContains(q) },
             ],
           }
         : {}),

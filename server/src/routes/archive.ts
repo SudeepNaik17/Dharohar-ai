@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../config/prisma';
 import { authenticate, authorize, optionalAuth } from '../middleware/auth';
 import { asyncHandler, AppError, validateBody } from '../middleware/errorHandler';
-import { parsePagination, buildPaginationMeta, slugify } from '../utils/pagination';
+import { parsePagination, buildPaginationMeta, slugify, ciContains } from '../utils/pagination';
 import { archiveCreateSchema } from '../validators/schemas';
 
 const router = Router();
@@ -25,11 +25,13 @@ router.get(
       ...(q
         ? {
             OR: [
-              { title: { contains: q } },
-              { description: { contains: q } },
-              { contributorName: { contains: q } },
-              { state: { contains: q } },
-              { tagsCsv: { contains: q } },
+              { title: ciContains(q) },
+              { description: ciContains(q) },
+              { contributorName: ciContains(q) },
+              { state: ciContains(q) },
+              { location: ciContains(q) },
+              { tagsCsv: ciContains(q) },
+              { resourceType: ciContains(q) },
             ],
           }
         : {}),
